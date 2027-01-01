@@ -20,7 +20,6 @@ def load(path):
 def add_columns(df):
     out = df.copy()
     out["ret"] = np.log(out["close"]).diff()
-
     # Trailing: uses days t-4 .. t (known at today's close)
     out["rv_past"] = np.sqrt(YEAR * out["ret"].pow(2).rolling(H).mean())
     # Target: uses days t+1 .. t+5 (NOT known at today's close)
