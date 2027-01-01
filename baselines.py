@@ -13,7 +13,10 @@ def ewma(returns, lam=0.94):
     start = np.flatnonzero(~np.isnan(returns))[0]
     var[start] = returns[start] ** 2
     for t in range(start + 1, len(returns)):
-        var[t] = lam * var[t - 1] + (1 - lam) * returns[t] ** 2
+        if np.isnan(returns[t]):
+            var[t] = var[t - 1]
+        else:
+            var[t] = lam * var[t - 1] + (1 - lam) * returns[t] ** 2
     return np.sqrt(252 * var)
 
 def score(target, forecast):
