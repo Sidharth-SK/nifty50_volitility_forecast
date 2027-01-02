@@ -10,3 +10,8 @@ def test_ewma_ignores_future():
     changed = r.copy()
     changed[3] = 0.5
     assert np.allclose(ewma(r)[:3], ewma(changed)[:3])
+
+def test_ewma_carries_over_nan():
+    out = ewma(np.array([0.01, np.nan, -0.03]))
+    assert out[1] == out[0]
+    assert np.isclose(out[2], np.sqrt(252 * 0.000148))

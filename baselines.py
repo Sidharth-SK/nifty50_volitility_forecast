@@ -1,7 +1,8 @@
+import sys
 import numpy as np #type: ignore
 import pandas as pd #type: ignore
 from evaluate import walk_forward, rmse, qlike
-from eda import add_columns
+from eda import add_columns, load as load_prices
 
 def naive(target, horizon=5):
     out = np.full(len(target), np.nan)
@@ -25,15 +26,14 @@ def score(target, forecast):
 
 def load(path):
     """Return (close, target) as equal-length arrays, oldest first."""
-    df = pd.read_parquet(path)
-    df = add_columns(df)
+    df = add_columns(load_prices(path))
     close = df["close"].to_numpy(dtype=float)
     target = df["target"].to_numpy(dtype=float)
     return close, target
-    raise NotImplementedError  # copy the loading and target lines from eda.py
+
 
 if __name__ == "__main__":
-    close, target = load("cache/NSEI_2010-01-01.parquet")
+    close, target = load(sys.argv[1])
     returns = np.r_[np.nan, np.diff(np.log(close))]
     forecasts = {"naive": naive(target), "ewma": ewma(returns)}
 
